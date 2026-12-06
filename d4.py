@@ -13,61 +13,43 @@ file = open("d4.txt")
 raws = file.read().splitlines()
 file.close()
 
-rsaws = """..@@.@@@@.
-@@@.@.@.@@
-@@@@@.@.@@
-@.@@@@..@.
-@@.@@@@.@@
-.@@@@@@@.@
-.@.@.@.@@@
-@.@@@.@@@@
-.@@@@@@@@.
-@.@.@@@.@.
-""".splitlines()
+rawss = """rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???""".splitlines()
 
 def proc(x):
-    return [ch == '@' for ch in x]
+    return x
 
 inpt = lmap(proc, raws)
-m = len(inpt)
-n = len(inpt[0])
+
+def iscyc(seq, k):
+    valid = lambda li: reduce(lambda a, b: max(a,b) 
+                                            if (b in [a, '?'] 
+                                                or a == '?') 
+                                            else '~', li
+                                ) != '~'
+
+    return all(valid(seq[i::k]) 
+                        for i in range(k))
+
+def mincyc(seq):
+    for k in range(1, len(seq)):
+        if iscyc(seq, k):
+            return k
+    
+    return len(seq)
 
 def f1(li):
-    return sum(
-                sum(li[int(dp.real)][int(dp.imag)]
-                   for dp in cadjs(y + (x * 1j))
-                   if 0 <= dp.real < m and
-                      0 <= dp.imag < n
-                  ) < 4 
-                for y, row in enumerate(li)
-                for x, roll in enumerate(row)
-                if roll
-               )
-
-def irremovable(li):
-    return [
-            [sum(li[int(dp.real)][int(dp.imag)]
-                for dp in cadjs(y + (x * 1j))
-                if 0 <= dp.real < m and
-                    0 <= dp.imag < n
-                ) >= 4 
-                if roll else False
-                for x, roll in enumerate(row)
-            ]
-            for y, row in enumerate(li)
-            ]
-
-cnt = lambda li: sum(map(sum, li))
+    return sum(mincyc(barc.strip('?')) 
+                if len(barc.strip('?')) > 1 
+                else 1 
+                for barc in li)
 
 def f2(li):
-    og = curr = cnt(li)
-    prev = 0
-
-    while curr != prev:
-        li = irremovable(li)
-        prev, curr = curr, cnt(li)
-
-    return og - curr
+    return f1(["".join(li)])
 
 print("Part 1: ", f1(inpt))
 print("Part 2: ", f2(inpt))

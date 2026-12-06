@@ -13,53 +13,29 @@ file = open("d1.txt")
 raws = file.read().splitlines()
 file.close()
 
-rasws = """L68
-L30
-R48
-L5
-R60
-L55
-L1
-L99
-R14
-L82""".splitlines()
+rws = """
+""".splitlines()
 
 def proc(x):
-    return ((-1) ** (x[0] == 'L'), int(x[1:]))
+    return int(x)
 
 inpt = lmap(proc, raws)
 
+cn = ddict(int)
 def f1(li):
-    pos = 50
-    outs = 0
+    for x in li:
+        cn[x] += 1
 
-    for d, n in li:
-        pos += (d*n)
-        pos %= 100
-
-        outs += pos == 0
-
-    return outs
+    return prod(lzip(*sorted(cn.items(), 
+                             key = ig(1)
+                            )[-3:]
+                    )[0])
 
 def f2(li):
-    pos = 50
-    outs = 0
-
-    pi = 50
-    for d, n in li:
-        
-        outs += n // 100
-        n %= 100
-
-        pos += (d*n)
-        
-        if (pi and pos <= 0) or pos >= 100:
-            outs += 1
-
-        pos %= 100
-        pi = pos
-
-    return outs
+    return prod(lzip(*sorted(cn.items(), 
+                             key = ig(1)
+                            )[:3]
+                    )[0])
 
 print("Part 1: ", f1(inpt))
 print("Part 2: ", f2(inpt))
